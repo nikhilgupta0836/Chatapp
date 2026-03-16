@@ -1,54 +1,34 @@
-import React, { useEffect } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
-import Login from './pages/Login'
-import SignUp from './pages/SignUp'
-import getCurrentUser from './customHooks/getCurrentUser'
-import { useDispatch, useSelector } from 'react-redux'
-import Home from './pages/Home'
-import Profile from './pages/Profile'
-import getOtherUsers from './customHooks/getOtherUsers'
-import {io} from "socket.io-client"
-import { serverUrl } from './main'
-import { setOnlineUsers, setSocket } from './redux/userSlice'
+import { useState } from 'react'
+import reactLogo from './assets/react.svg'
+import viteLogo from '/vite.svg'
+import './App.css'
 
 function App() {
-  getCurrentUser()
-  getOtherUsers()
-  let {userData,socket,onlineUsers}=useSelector(state=>state.user)
-  let dispatch=useDispatch()
-
-  useEffect(()=>{
-    if(userData){
-      const socketio=io(`${serverUrl}`,{
-        query:{
-          userId:userData?._id
-        }
-        })
-        dispatch(setSocket(socketio))
-        
-        socketio.on("getOnlineUsers",(users)=>{
-          dispatch(setOnlineUsers(users))
-        })
-        
-        return ()=>socketio.close()
-        
-    }else{
-      if(socket){
-        socket.close()
-        dispatch(setSocket(null))
-      }
-    }
-
-
-  },[userData])
+  const [count, setCount] = useState(0)
 
   return (
-    <Routes>
-      <Route path='/login' element={!userData?<Login/>:<Navigate to="/"/>}/>
-      <Route path='/signup' element={!userData?<SignUp/>:<Navigate to="/profile"/>}/>
-      <Route path='/' element={userData?<Home/>:<Navigate to="/login"/>}/>
-      <Route path='/profile' element={userData?<Profile/>:<Navigate to="/signup"/>}/>
-    </Routes>
+    <>
+      <div>
+        <a href="https://vite.dev" target="_blank">
+          <img src={viteLogo} className="logo" alt="Vite logo" />
+        </a>
+        <a href="https://react.dev" target="_blank">
+          <img src={reactLogo} className="logo react" alt="React logo" />
+        </a>
+      </div>
+      <h1>Vite + React</h1>
+      <div className="card">
+        <button onClick={() => setCount((count) => count + 1)}>
+          count is {count}
+        </button>
+        <p>
+          Edit <code>src/App.jsx</code> and save to test HMR
+        </p>
+      </div>
+      <p className="read-the-docs">
+        Click on the Vite and React logos to learn more
+      </p>
+    </>
   )
 }
 
